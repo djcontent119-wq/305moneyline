@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Join — 305 Moneyline</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Roboto:wght@400;500&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --red:   #e8001d;
+      --gold:  #c9a227;
+      --black: #0a0a0a;
+      --dark:  #111111;
+      --card:  #1a1a1a;
+      --border:#2a2a2a;
+      --text:  #f0f0f0;
+      --muted: #888;
+      --green: #00c853;
+    }
+
+    body { font-family: 'Roboto', sans-serif; background: var(--black); color: var(--text); min-height: 100vh; }
+
+    /* NAV */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(10,10,10,0.95); backdrop-filter: blur(8px);
+      border-bottom: 2px solid var(--red);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 2rem; height: 64px;
+    }
+    .nav-logo { font-family: 'Oswald', sans-serif; font-size: 1.5rem; font-weight: 700; letter-spacing: 1px; text-decoration: none; color: var(--text); }
+    .nav-logo span.three { color: var(--red); }
+    .nav-logo span.five { color: var(--gold); }
+    .nav-links a {
+      color: var(--text); text-decoration: none; font-family: 'Oswald', sans-serif;
+      font-size: 0.95rem; letter-spacing: 1px; margin-left: 2rem; text-transform: uppercase; transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--gold); }
+    .nav-links a.active { color: var(--red); }
+
+    /* HERO */
+    .join-hero {
+      background: linear-gradient(180deg, #1a0000 0%, var(--black) 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 4rem 2rem 3rem;
+      text-align: center;
+    }
+    .join-hero h1 {
+      font-family: 'Oswald', sans-serif;
+      font-size: clamp(2rem, 6vw, 4rem);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+    .join-hero h1 span { color: var(--red); }
+    .join-hero p { color: var(--muted); margin-top: 0.75rem; max-width: 500px; margin-left: auto; margin-right: auto; }
+
+    /* MAIN LAYOUT */
+    .join-container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 4rem 2rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+      align-items: start;
+    }
+
+    /* PLANS */
+    .plans { display: flex; flex-direction: column; gap: 1rem; }
+    .plan-section-title {
+      font-family: 'Oswald', sans-serif;
+      font-size: 1.3rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+      color: var(--gold);
+    }
+    .plan-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.5rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+    }
+    .plan-card:hover { border-color: var(--gold); }
+    .plan-card.selected { border-color: var(--red); background: #1f0005; }
+    .plan-card input[type=radio] { display: none; }
+
+    .plan-badge {
+      position: absolute;
+      top: -10px; right: 1rem;
+      background: var(--gold);
+      color: var(--black);
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.7rem;
+      letter-spacing: 2px;
+      padding: 0.2rem 0.7rem;
+      border-radius: 100px;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+    .plan-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+    .plan-name {
+      font-family: 'Oswald', sans-serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .plan-price {
+      text-align: right;
+    }
+    .plan-price .amount {
+      font-family: 'Oswald', sans-serif;
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .plan-price .per {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .plan-desc {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 0.6rem;
+      line-height: 1.5;
+    }
+    .plan-features {
+      margin-top: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+    .plan-feature {
+      font-size: 0.82rem;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .plan-feature::before { content: '✓'; color: var(--green); font-weight: 700; }
+
+    /* FORM */
+    .form-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 2rem;
+    }
+    .form-title {
+      font-family: 'Oswald', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 1.5rem;
+      color: var(--gold);
+    }
+    .form-group {
+      margin-bottom: 1.1rem;
+    }
+    .form-group label {
+      display: block;
+      font-size: 0.78rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.4rem;
+      font-family: 'Oswald', sans-serif;
+    }
+    .form-group input, .form-group select {
+      width: 100%;
+      background: var(--dark);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.75rem 1rem;
+      color: var(--text);
+      font-family: 'Roboto', sans-serif;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .form-group input:focus, .form-group select:focus { border-color: var(--red); }
+    .form-group input::placeholder { color: #444; }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin: 1.25rem 0;
+      color: var(--muted);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+    .btn-submit {
+      width: 100%;
+      padding: 1rem;
+      background: var(--red);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-family: 'Oswald', sans-serif;
+      font-size: 1.1rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-top: 0.5rem;
+    }
+    .btn-submit:hover { background: #ff1a35; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(232,0,29,0.4); }
+
+    .form-fine {
+      font-size: 0.72rem;
+      color: #555;
+      text-align: center;
+      margin-top: 1rem;
+      line-height: 1.6;
+    }
+
+    /* SUCCESS STATE */
+    .success-msg {
+      display: none;
+      text-align: center;
+      padding: 2rem;
+    }
+    .success-msg.show { display: block; }
+    .success-icon { font-size: 3rem; margin-bottom: 1rem; }
+    .success-msg h3 {
+      font-family: 'Oswald', sans-serif;
+      font-size: 1.5rem;
+      text-transform: uppercase;
+      color: var(--green);
+      margin-bottom: 0.5rem;
+    }
+    .success-msg p { color: var(--muted); }
+
+    /* TESTIMONIALS */
+    .testimonials { padding: 4rem 2rem; background: var(--dark); border-top: 1px solid var(--border); }
+    .testimonials-inner { max-width: 1000px; margin: 0 auto; }
+    .t-title {
+      font-family: 'Oswald', sans-serif;
+      font-size: 1.8rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 2rem;
+      text-align: center;
+    }
+    .t-title span { color: var(--red); }
+    .t-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
+    .t-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.5rem;
+    }
+    .t-stars { color: var(--gold); margin-bottom: 0.5rem; font-size: 0.9rem; }
+    .t-text { font-size: 0.88rem; color: var(--muted); line-height: 1.6; margin-bottom: 1rem; font-style: italic; }
+    .t-author { font-family: 'Oswald', sans-serif; font-size: 0.9rem; color: var(--text); }
+    .t-loc { font-size: 0.75rem; color: #555; }
+
+    /* FOOTER */
+    footer { background: var(--dark); border-top: 2px solid var(--border); padding: 2rem; text-align: center; }
+    footer p { color: #555; font-size: 0.75rem; line-height: 1.8; max-width: 500px; margin: 0 auto; }
+    .footer-links { margin: 1rem 0; display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap; }
+    .footer-links a { color: var(--muted); text-decoration: none; font-size: 0.85rem; transition: color 0.2s; }
+    .footer-links a:hover { color: var(--gold); }
+
+    @media (max-width: 760px) {
+      .join-container { grid-template-columns: 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a class="nav-logo" href="index.html"><span class="three">3</span><span class="five">05</span> MONEYLINE</a>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="picks.html">Picks</a>
+      <a href="subscribe.html" class="active">Join</a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <div class="join-hero">
+    <h1>Join <span>305 Moneyline</span></h1>
+    <p>Get every lock pick delivered fresh. Choose your plan and start winning with the 305.</p>
+  </div>
+
+  <div class="join-container">
+
+    <!-- PLANS -->
+    <div class="plans">
+      <div class="plan-section-title">Choose Your Plan</div>
+
+      <label class="plan-card selected" id="plan-weekly" onclick="selectPlan('weekly')">
+        <input type="radio" name="plan" value="weekly" checked />
+        <div class="plan-top">
+          <div class="plan-name">Weekly</div>
+          <div class="plan-price">
+            <div class="amount">$25</div>
+            <div class="per">/ week</div>
+          </div>
+        </div>
+        <div class="plan-desc">Perfect for testing the waters. Full access for 7 days.</div>
+        <div class="plan-features">
+          <div class="plan-feature">All daily lock picks</div>
+          <div class="plan-feature">Full analysis on every pick</div>
+          <div class="plan-feature">Hard Rock Sportsbook ready</div>
+        </div>
+      </label>
+
+      <label class="plan-card" id="plan-monthly" onclick="selectPlan('monthly')">
+        <div class="plan-badge">Best Value</div>
+        <input type="radio" name="plan" value="monthly" />
+        <div class="plan-top">
+          <div class="plan-name">Monthly</div>
+          <div class="plan-price">
+            <div class="amount">$75</div>
+            <div class="per">/ month</div>
+          </div>
+        </div>
+        <div class="plan-desc">Save $25 vs weekly. Full season access, premium alerts included.</div>
+        <div class="plan-features">
+          <div class="plan-feature">Everything in Weekly</div>
+          <div class="plan-feature">Early line movement alerts</div>
+          <div class="plan-feature">Private community access</div>
+          <div class="plan-feature">Priority support</div>
+        </div>
+      </label>
+
+      <label class="plan-card" id="plan-season" onclick="selectPlan('season')">
+        <input type="radio" name="plan" value="season" />
+        <div class="plan-top">
+          <div class="plan-name">Season</div>
+          <div class="plan-price">
+            <div class="amount">$200</div>
+            <div class="per">/ season</div>
+          </div>
+        </div>
+        <div class="plan-desc">Ride out the full season. Locked in at our best rate.</div>
+        <div class="plan-features">
+          <div class="plan-feature">Everything in Monthly</div>
+          <div class="plan-feature">Direct line to our cappers</div>
+          <div class="plan-feature">VIP Discord channel</div>
+          <div class="plan-feature">Parlay of the week</div>
+        </div>
+      </label>
+    </div>
+
+    <!-- FORM -->
+    <div class="form-panel">
+      <div id="form-area">
+        <div class="form-title">Your Info</div>
+        <form id="join-form" onsubmit="handleSubmit(event)">
+          <div class="form-row">
+            <div class="form-group">
+              <label>First Name</label>
+              <input type="text" placeholder="Miguel" required />
+            </div>
+            <div class="form-group">
+              <label>Last Name</label>
+              <input type="text" placeholder="Santos" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" placeholder="you@email.com" required />
+          </div>
+          <div class="form-group">
+            <label>Phone (optional)</label>
+            <input type="tel" placeholder="(305) 000-0000" />
+          </div>
+          <div class="divider">Payment</div>
+          <div class="form-group">
+            <label>Card Number</label>
+            <input type="text" placeholder="4242 4242 4242 4242" maxlength="19" id="card-num" oninput="formatCard(this)" required />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Expiry</label>
+              <input type="text" placeholder="MM / YY" maxlength="7" id="expiry" oninput="formatExpiry(this)" required />
+            </div>
+            <div class="form-group">
+              <label>CVV</label>
+              <input type="text" placeholder="123" maxlength="4" required />
+            </div>
+          </div>
+          <button type="submit" class="btn-submit">🔒 Unlock the Picks</button>
+        </form>
+        <p class="form-fine">
+          Secure checkout. Cancel anytime. By joining you agree to our terms of service.<br/>
+          Must be 21+ and in an eligible state to place wagers.
+        </p>
+      </div>
+      <div class="success-msg" id="success-msg">
+        <div class="success-icon">🏆</div>
+        <h3>You're In, 305!</h3>
+        <p>Welcome to 305 Moneyline. Check your email for today's lock picks.<br/>Let's get that bread.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- TESTIMONIALS -->
+  <div class="testimonials">
+    <div class="testimonials-inner">
+      <div class="t-title">What the <span>305</span> Says</div>
+      <div class="t-grid">
+        <div class="t-card">
+          <div class="t-stars">★★★★★</div>
+          <div class="t-text">"Hit 7 of my last 9 using 305 Moneyline picks. These guys actually do the work. Hard Rock Sportsbook is my home now."</div>
+          <div class="t-author">@_manny_bets</div>
+          <div class="t-loc">Miami, FL</div>
+        </div>
+        <div class="t-card">
+          <div class="t-stars">★★★★★</div>
+          <div class="t-text">"Joined on a weekly plan, immediately switched to monthly. The analysis alone is worth the price — I actually understand why I'm betting now."</div>
+          <div class="t-author">@ybor_picks</div>
+          <div class="t-loc">Tampa, FL</div>
+        </div>
+        <div class="t-card">
+          <div class="t-stars">★★★★☆</div>
+          <div class="t-text">"The early line alerts are clutch. Caught a spread at -1.5 before it moved to -3.5. That alone paid for my whole month."</div>
+          <div class="t-author">@305_cashout</div>
+          <div class="t-loc">Doral, FL</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-links">
+      <a href="index.html">Home</a>
+      <a href="picks.html">Picks</a>
+      <a href="subscribe.html">Join</a>
+    </div>
+    <p>All picks are for entertainment purposes only. Must be 21+ and in an eligible state to place bets at Hard Rock Sportsbook. Gambling problem? Call 1-800-522-4700.</p>
+  </footer>
+
+  <script>
+    function selectPlan(plan) {
+      document.querySelectorAll('.plan-card').forEach(c => c.classList.remove('selected'));
+      document.getElementById('plan-' + plan).classList.add('selected');
+    }
+
+    function formatCard(input) {
+      let v = input.value.replace(/\D/g, '').substring(0, 16);
+      input.value = v.replace(/(.{4})/g, '$1 ').trim();
+    }
+
+    function formatExpiry(input) {
+      let v = input.value.replace(/\D/g, '').substring(0, 4);
+      if (v.length >= 2) v = v.substring(0,2) + ' / ' + v.substring(2);
+      input.value = v;
+    }
+
+    function handleSubmit(e) {
+      e.preventDefault();
+      document.getElementById('form-area').style.display = 'none';
+      document.getElementById('success-msg').classList.add('show');
+    }
+  </script>
+
+</body>
+</html>

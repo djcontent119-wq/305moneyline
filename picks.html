@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lock Picks — 305 Moneyline</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Roboto:wght@400;500&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --red:   #e8001d;
+      --gold:  #c9a227;
+      --black: #0a0a0a;
+      --dark:  #111111;
+      --card:  #1a1a1a;
+      --border:#2a2a2a;
+      --text:  #f0f0f0;
+      --muted: #888;
+      --green: #00c853;
+    }
+
+    body { font-family: 'Roboto', sans-serif; background: var(--black); color: var(--text); min-height: 100vh; }
+
+    /* NAV */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(10,10,10,0.95); backdrop-filter: blur(8px);
+      border-bottom: 2px solid var(--red);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 2rem; height: 64px;
+    }
+    .nav-logo { font-family: 'Oswald', sans-serif; font-size: 1.5rem; font-weight: 700; letter-spacing: 1px; }
+    .nav-logo span.three { color: var(--red); }
+    .nav-logo span.five { color: var(--gold); }
+    .nav-links a {
+      color: var(--text); text-decoration: none;
+      font-family: 'Oswald', sans-serif; font-size: 0.95rem;
+      letter-spacing: 1px; margin-left: 2rem; text-transform: uppercase; transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--gold); }
+    .nav-links a.active { color: var(--red); }
+
+    /* PAGE HEADER */
+    .page-header {
+      background: linear-gradient(180deg, #1a0000 0%, var(--black) 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 3rem 2rem;
+      text-align: center;
+    }
+    .page-header h1 {
+      font-family: 'Oswald', sans-serif;
+      font-size: clamp(2rem, 6vw, 4rem);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+    .page-header h1 span { color: var(--red); }
+    .page-header p { color: var(--muted); margin-top: 0.5rem; }
+    .date-pill {
+      display: inline-block;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      padding: 0.3rem 1rem;
+      font-size: 0.8rem;
+      color: var(--gold);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+      font-family: 'Oswald', sans-serif;
+    }
+
+    /* PICKS LAYOUT */
+    .picks-container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 3rem 2rem;
+    }
+
+    /* FILTER BAR */
+    .filter-bar {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 2rem;
+    }
+    .filter-btn {
+      padding: 0.4rem 1.1rem;
+      border-radius: 100px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.85rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .filter-btn:hover { border-color: var(--gold); color: var(--gold); }
+    .filter-btn.active { background: var(--red); border-color: var(--red); color: #fff; }
+
+    /* PICK CARD */
+    .pick-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 1.25rem;
+      overflow: hidden;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .pick-card:hover { border-color: var(--red); transform: translateY(-2px); }
+
+    .pick-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .pick-sport-tag {
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.75rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      background: var(--red);
+      color: #fff;
+      padding: 0.2rem 0.7rem;
+      border-radius: 4px;
+    }
+    .pick-sport-tag.nba { background: #553dbd; }
+    .pick-sport-tag.mlb { background: #003da5; }
+    .pick-sport-tag.nhl { background: #0066cc; }
+    .pick-sport-tag.ncaaf { background: #e65c00; }
+
+    .pick-time {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .pick-confidence {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .star { color: var(--gold); font-size: 0.85rem; }
+    .star.empty { color: var(--border); }
+
+    .pick-body { padding: 1.5rem; }
+
+    .matchup {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+    .team {
+      flex: 1;
+      text-align: center;
+    }
+    .team-name {
+      font-family: 'Oswald', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .team-record { font-size: 0.75rem; color: var(--muted); margin-top: 0.2rem; }
+    .vs {
+      font-family: 'Oswald', sans-serif;
+      font-size: 1rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .pick-details {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 0.75rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border);
+    }
+    .detail-box {
+      background: var(--dark);
+      border-radius: 6px;
+      padding: 0.75rem 1rem;
+      text-align: center;
+    }
+    .detail-label {
+      font-size: 0.7rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.3rem;
+    }
+    .detail-value {
+      font-family: 'Oswald', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--gold);
+    }
+    .detail-value.pick-val { color: var(--green); font-size: 1.3rem; }
+
+    .pick-analysis {
+      margin-top: 1.25rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border);
+    }
+    .pick-analysis p {
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+    .pick-analysis strong { color: var(--text); }
+
+    /* LOCKED CARD */
+    .pick-card.locked .pick-body { position: relative; }
+    .pick-card.locked .pick-body::after {
+      content: '🔒 JOIN TO UNLOCK';
+      position: absolute;
+      inset: 0;
+      background: rgba(10,10,10,0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Oswald', sans-serif;
+      font-size: 1.1rem;
+      letter-spacing: 3px;
+      color: var(--gold);
+      border-radius: 0 0 10px 10px;
+    }
+
+    /* RECORD STRIP */
+    .record-strip {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      padding: 1.5rem 2rem;
+      background: var(--dark);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+    }
+    .record-item { text-align: center; }
+    .record-num { font-family: 'Oswald', sans-serif; font-size: 1.8rem; font-weight: 700; }
+    .record-num.wins { color: var(--green); }
+    .record-num.losses { color: var(--red); }
+    .record-num.push { color: var(--muted); }
+    .record-label { font-size: 0.7rem; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
+
+    /* CTA BANNER */
+    .cta-banner {
+      background: linear-gradient(135deg, #1a0000, #0a0a0a);
+      border: 1px solid var(--red);
+      border-radius: 10px;
+      padding: 2.5rem;
+      text-align: center;
+      margin-top: 3rem;
+    }
+    .cta-banner h2 {
+      font-family: 'Oswald', sans-serif;
+      font-size: 1.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 0.5rem;
+    }
+    .cta-banner p { color: var(--muted); margin-bottom: 1.5rem; }
+    .btn {
+      display: inline-block; padding: 0.85rem 2rem;
+      font-family: 'Oswald', sans-serif; font-size: 1rem;
+      letter-spacing: 2px; text-transform: uppercase;
+      text-decoration: none; border-radius: 4px; transition: all 0.2s; cursor: pointer; border: none;
+    }
+    .btn-primary { background: var(--red); color: #fff; }
+    .btn-primary:hover { background: #ff1a35; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(232,0,29,0.4); }
+
+    /* FOOTER */
+    footer { background: var(--dark); border-top: 2px solid var(--border); padding: 2rem; text-align: center; }
+    footer p { color: #555; font-size: 0.75rem; line-height: 1.8; max-width: 500px; margin: 0 auto; }
+    .footer-links { margin: 1rem 0; display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap; }
+    .footer-links a { color: var(--muted); text-decoration: none; font-size: 0.85rem; transition: color 0.2s; }
+    .footer-links a:hover { color: var(--gold); }
+
+    @media (max-width: 600px) {
+      .matchup { flex-direction: column; }
+      .vs { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-logo"><span class="three">3</span><span class="five">05</span> MONEYLINE</div>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="picks.html" class="active">Picks</a>
+      <a href="subscribe.html">Join</a>
+    </div>
+  </nav>
+
+  <!-- PAGE HEADER -->
+  <div class="page-header">
+    <div class="date-pill" id="today-date">Loading...</div>
+    <h1>Today's <span>Lock Picks</span></h1>
+    <p>Hard Rock Sportsbook · Miami's #1 Picks Service</p>
+  </div>
+
+  <div class="picks-container">
+
+    <!-- RECORD -->
+    <div class="record-strip">
+      <div class="record-item">
+        <div class="record-num wins">38</div>
+        <div class="record-label">Wins</div>
+      </div>
+      <div class="record-item">
+        <div class="record-num losses">18</div>
+        <div class="record-label">Losses</div>
+      </div>
+      <div class="record-item">
+        <div class="record-num push">2</div>
+        <div class="record-label">Push</div>
+      </div>
+      <div class="record-item">
+        <div class="record-num" style="color:var(--gold)">67%</div>
+        <div class="record-label">Win Rate</div>
+      </div>
+      <div class="record-item">
+        <div class="record-num" style="color:var(--text)">+22.4u</div>
+        <div class="record-label">Units</div>
+      </div>
+    </div>
+
+    <!-- FILTER -->
+    <div class="filter-bar">
+      <button class="filter-btn active" onclick="filterPicks('all', this)">All</button>
+      <button class="filter-btn" onclick="filterPicks('nfl', this)">NFL</button>
+      <button class="filter-btn" onclick="filterPicks('nba', this)">NBA</button>
+      <button class="filter-btn" onclick="filterPicks('mlb', this)">MLB</button>
+      <button class="filter-btn" onclick="filterPicks('nhl', this)">NHL</button>
+    </div>
+
+    <!-- PICK 1 — NFL (UNLOCKED) -->
+    <div class="pick-card" data-sport="nfl">
+      <div class="pick-header">
+        <span class="pick-sport-tag">NFL</span>
+        <span class="pick-time">Sunday · 1:00 PM ET</span>
+        <div class="pick-confidence">
+          <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span>
+        </div>
+      </div>
+      <div class="pick-body">
+        <div class="matchup">
+          <div class="team">
+            <div class="team-name">Miami</div>
+            <div class="team-record">Dolphins · 8-4</div>
+          </div>
+          <div class="vs">VS</div>
+          <div class="team">
+            <div class="team-name">Buffalo</div>
+            <div class="team-record">Bills · 9-3</div>
+          </div>
+        </div>
+        <div class="pick-details">
+          <div class="detail-box">
+            <div class="detail-label">Our Pick</div>
+            <div class="detail-value pick-val">MIA -3</div>
+          </div>
+          <div class="detail-box">
+            <div class="detail-label">Bet Type</div>
+            <div class="detail-value">Spread</div>
+          </div>
+          <div class="detail-box">
+            <div class="detail-label">Odds</div>
+            <div class="detail-value">-110</div>
+          </div>
+          <div class="detail-box">
+            <div class="detail-label">Units</div>
+            <div class="detail-value">3u</div>
+          </div>
+        </div>
+        <div class="pick-analysis">
+          <p><strong>Analysis:</strong> Miami covers at home against the Bills — weather forecast favors a run-heavy game and the Dolphins ATS record at Hard Rock Stadium is 7-1 this season. Sharp money moved this line from -1.5 to -3, which tells us the books agree. Lock it in before kickoff.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- PICK 2 — NBA (UNLOCKED) -->
+    <div class="pick-card" data-sport="nba">
+      <div class="pick-header">
+        <span class="pick-sport-tag nba">NBA</span>
+        <span class="pick-time">Tonight · 7:30 PM ET</span>
+        <div class="pick-confidence">
+          <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star empty">★</span>
+        </div>
+      </div>
+      <div class="pick-body">
+        <div class="matchup">
+          <div class="team">
+            <div class="team-name">Heat</div>
+            <div class="team-record">Miami · 22-15</div>
+          </div>
+          <div class="vs">VS</div>
+          <div class="team">
+            <div class="team-name">Celtics</div>
+            <div class="team-record">Boston · 28-9</div>
+          </div>
+        </div>
+        <div class="pick-details">
+          <div class="detail-box">
+            <div class="detail-label">Our Pick</div>
+            <div class="detail-value pick-val">OVER 218</div>
+          </div>
+          <div class="detail-box">
+            <div class="detail-label">Bet Type</div>
+            <div class="detail-value">Total</div>
+          </div>
+          <div class="detail-box">
+            <div class="detail-label">Odds</div>
+            <div class="detail-value">-108</div>
+          </div>
+          <div class="detail-box">
+            <div class="detail-label">Units</div>
+            <div class="detail-value">2u</div>
+          </div>
+        </div>
+        <div class="pick-analysis">
+          <p><strong>Analysis:</strong> Both teams ranked top-10 in pace over the last two weeks. The total has been set low factoring in a potential defensive battle, but recent head-to-head results suggest otherwise — <strong>4 of the last 5 matchups went over.</strong> Back the over with confidence.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- PICK 3 — MLB (LOCKED) -->
+    <div class="pick-card locked" data-sport="mlb">
+      <div class="pick-header">
+        <span class="pick-sport-tag mlb">MLB</span>
+        <span class="pick-time">Tonight · 6:10 PM ET</span>
+        <div class="pick-confidence">
+          <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span>
+        </div>
+      </div>
+      <div class="pick-body" style="min-height:180px;">
+        <div class="matchup">
+          <div class="team"><div class="team-name">Team A</div></div>
+          <div class="vs">VS</div>
+          <div class="team"><div class="team-name">Team B</div></div>
+        </div>
+        <div class="pick-details">
+          <div class="detail-box"><div class="detail-label">Our Pick</div><div class="detail-value pick-val">???</div></div>
+          <div class="detail-box"><div class="detail-label">Bet Type</div><div class="detail-value">Moneyline</div></div>
+          <div class="detail-box"><div class="detail-label">Odds</div><div class="detail-value">—</div></div>
+          <div class="detail-box"><div class="detail-label">Units</div><div class="detail-value">—</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PICK 4 — NHL (LOCKED) -->
+    <div class="pick-card locked" data-sport="nhl">
+      <div class="pick-header">
+        <span class="pick-sport-tag nhl">NHL</span>
+        <span class="pick-time">Tonight · 8:00 PM ET</span>
+        <div class="pick-confidence">
+          <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star empty">★</span><span class="star empty">★</span>
+        </div>
+      </div>
+      <div class="pick-body" style="min-height:180px;">
+        <div class="matchup">
+          <div class="team"><div class="team-name">Team C</div></div>
+          <div class="vs">VS</div>
+          <div class="team"><div class="team-name">Team D</div></div>
+        </div>
+        <div class="pick-details">
+          <div class="detail-box"><div class="detail-label">Our Pick</div><div class="detail-value pick-val">???</div></div>
+          <div class="detail-box"><div class="detail-label">Bet Type</div><div class="detail-value">Puck Line</div></div>
+          <div class="detail-box"><div class="detail-label">Odds</div><div class="detail-value">—</div></div>
+          <div class="detail-box"><div class="detail-label">Units</div><div class="detail-value">—</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CTA -->
+    <div class="cta-banner">
+      <h2>Unlock Every Lock 🔒</h2>
+      <p>Join 305 Moneyline and get full access to every pick, analysis, and early line alerts sent straight to you.</p>
+      <a href="subscribe.html" class="btn btn-primary">Join the 305 Today</a>
+    </div>
+
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-links">
+      <a href="index.html">Home</a>
+      <a href="picks.html">Picks</a>
+      <a href="subscribe.html">Join</a>
+    </div>
+    <p>All picks are for entertainment purposes only. Must be 21+ and in an eligible state to place bets at Hard Rock Sportsbook. Gambling problem? Call 1-800-522-4700.</p>
+  </footer>
+
+  <script>
+    // Set today's date
+    const d = new Date();
+    const opts = { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' };
+    document.getElementById('today-date').textContent = d.toLocaleDateString('en-US', opts).toUpperCase();
+
+    // Filter logic
+    function filterPicks(sport, btn) {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.pick-card').forEach(card => {
+        card.style.display = (sport === 'all' || card.dataset.sport === sport) ? '' : 'none';
+      });
+    }
+  </script>
+
+</body>
+</html>

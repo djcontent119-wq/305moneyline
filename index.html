@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>305 Moneyline — Lock Picks</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Roboto:wght@400;500&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --red:    #e8001d;
+      --gold:   #c9a227;
+      --black:  #0a0a0a;
+      --dark:   #111111;
+      --card:   #1a1a1a;
+      --border: #2a2a2a;
+      --text:   #f0f0f0;
+      --muted:  #888;
+    }
+
+    body {
+      font-family: 'Roboto', sans-serif;
+      background: var(--black);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(10,10,10,0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 2px solid var(--red);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2rem;
+      height: 64px;
+    }
+
+    .nav-logo {
+      font-family: 'Oswald', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+    .nav-logo span.three { color: var(--red); }
+    .nav-logo span.five { color: var(--gold); }
+
+    .nav-links a {
+      color: var(--text);
+      text-decoration: none;
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.95rem;
+      letter-spacing: 1px;
+      margin-left: 2rem;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--gold); }
+    .nav-links a.active { color: var(--red); }
+
+    /* ── HERO ── */
+    .hero {
+      position: relative;
+      min-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 4rem 2rem;
+      overflow: hidden;
+    }
+
+    /* Hard Rock–style diagonal stripe background */
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        repeating-linear-gradient(
+          -55deg,
+          transparent,
+          transparent 60px,
+          rgba(232,0,29,0.04) 60px,
+          rgba(232,0,29,0.04) 61px
+        ),
+        radial-gradient(ellipse at 50% 0%, #1a0000 0%, #0a0a0a 70%);
+      z-index: 0;
+    }
+
+    .hero > * { position: relative; z-index: 1; }
+
+    .hero-eyebrow {
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.85rem;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 1.2rem;
+    }
+
+    .hero h1 {
+      font-family: 'Oswald', sans-serif;
+      font-size: clamp(3rem, 10vw, 7rem);
+      font-weight: 700;
+      line-height: 0.95;
+      text-transform: uppercase;
+      letter-spacing: -1px;
+    }
+    .hero h1 .line1 { display: block; color: var(--text); }
+    .hero h1 .line2 { display: block; color: var(--red); }
+    .hero h1 .line3 { display: block; color: var(--gold); font-size: 0.6em; letter-spacing: 6px; }
+
+    .hero-sub {
+      margin-top: 1.5rem;
+      font-size: 1.1rem;
+      color: var(--muted);
+      max-width: 520px;
+      line-height: 1.6;
+    }
+
+    .hero-ctas {
+      display: flex;
+      gap: 1rem;
+      margin-top: 2.5rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 0.85rem 2rem;
+      font-family: 'Oswald', sans-serif;
+      font-size: 1rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      text-decoration: none;
+      border-radius: 4px;
+      transition: all 0.2s;
+      cursor: pointer;
+      border: none;
+    }
+    .btn-primary {
+      background: var(--red);
+      color: #fff;
+    }
+    .btn-primary:hover { background: #ff1a35; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(232,0,29,0.4); }
+    .btn-outline {
+      background: transparent;
+      color: var(--gold);
+      border: 2px solid var(--gold);
+    }
+    .btn-outline:hover { background: var(--gold); color: var(--black); transform: translateY(-2px); }
+
+    /* lock icon badge */
+    .lock-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      padding: 0.4rem 1rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 2rem;
+    }
+    .lock-badge .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--red); animation: pulse 1.5s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+    /* ── STATS BAR ── */
+    .stats-bar {
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0;
+    }
+    .stat-item {
+      flex: 1;
+      min-width: 160px;
+      max-width: 240px;
+      text-align: center;
+      padding: 1.5rem 1rem;
+      border-right: 1px solid var(--border);
+    }
+    .stat-item:last-child { border-right: none; }
+    .stat-num {
+      font-family: 'Oswald', sans-serif;
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: var(--gold);
+    }
+    .stat-label {
+      font-size: 0.75rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 0.25rem;
+    }
+
+    /* ── FEATURES ── */
+    .section {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 5rem 2rem;
+    }
+    .section-title {
+      font-family: 'Oswald', sans-serif;
+      font-size: 2.2rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 0.5rem;
+    }
+    .section-title span { color: var(--red); }
+    .section-sub { color: var(--muted); margin-bottom: 3rem; }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.5rem;
+    }
+    .feature-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2rem;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .feature-card:hover { border-color: var(--red); transform: translateY(-4px); }
+    .feature-icon {
+      font-size: 2rem;
+      margin-bottom: 1rem;
+    }
+    .feature-card h3 {
+      font-family: 'Oswald', sans-serif;
+      font-size: 1.2rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 0.5rem;
+      color: var(--gold);
+    }
+    .feature-card p { color: var(--muted); font-size: 0.9rem; line-height: 1.6; }
+
+    /* ── PICKS PREVIEW ── */
+    .picks-preview {
+      background: var(--dark);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 5rem 2rem;
+    }
+    .picks-preview-inner { max-width: 1100px; margin: 0 auto; }
+    .picks-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1rem;
+      margin-top: 2rem;
+    }
+    .pick-teaser {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--red);
+      border-radius: 6px;
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .pick-teaser-info h4 {
+      font-family: 'Oswald', sans-serif;
+      font-size: 1rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    .pick-teaser-info p { font-size: 0.8rem; color: var(--muted); margin-top: 0.25rem; }
+    .pick-teaser-lock {
+      font-size: 1.5rem;
+      opacity: 0.4;
+    }
+    .see-all {
+      text-align: center;
+      margin-top: 2rem;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--dark);
+      border-top: 2px solid var(--border);
+      padding: 3rem 2rem 2rem;
+      text-align: center;
+    }
+    .footer-logo {
+      font-family: 'Oswald', sans-serif;
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+    footer p { color: var(--muted); font-size: 0.8rem; line-height: 1.8; max-width: 500px; margin: 0 auto; }
+    .footer-links { margin: 1.5rem 0; display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap; }
+    .footer-links a { color: var(--muted); text-decoration: none; font-size: 0.85rem; transition: color 0.2s; }
+    .footer-links a:hover { color: var(--gold); }
+    .footer-bottom { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border); color: #555; font-size: 0.75rem; }
+
+    @media (max-width: 640px) {
+      .nav-links a { margin-left: 1rem; font-size: 0.8rem; }
+      .stat-item { min-width: 120px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-logo">
+      <span class="three">3</span><span class="five">05</span> MONEYLINE
+    </div>
+    <div class="nav-links">
+      <a href="index.html" class="active">Home</a>
+      <a href="picks.html">Picks</a>
+      <a href="subscribe.html">Join</a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="lock-badge">
+      <span class="dot"></span>
+      Live Picks Available — Hard Rock Sportsbook
+    </div>
+    <p class="hero-eyebrow">Miami's Premier Picks Service</p>
+    <h1>
+      <span class="line1">Lock</span>
+      <span class="line2">Picks</span>
+      <span class="line3">by 305 Moneyline</span>
+    </h1>
+    <p class="hero-sub">
+      Elite sports picks from the 305. We break down the lines so you don't have to.
+      Hard Rock Sportsbook ready. Every pick — a lock.
+    </p>
+    <div class="hero-ctas">
+      <a href="picks.html" class="btn btn-primary">View Today's Locks</a>
+      <a href="subscribe.html" class="btn btn-outline">Join the 305</a>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <div class="stats-bar">
+    <div class="stat-item">
+      <div class="stat-num">67%</div>
+      <div class="stat-label">Win Rate</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">500+</div>
+      <div class="stat-label">Members</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">2,400+</div>
+      <div class="stat-label">Picks Posted</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">305</div>
+      <div class="stat-label">Miami Strong</div>
+    </div>
+  </div>
+
+  <!-- FEATURES -->
+  <section class="section">
+    <div class="section-title">Why <span>305 Moneyline</span></div>
+    <p class="section-sub">We put in the work. You cash the ticket.</p>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">🔒</div>
+        <h3>Lock Picks Only</h3>
+        <p>No filler. Every pick we post is a lock — high-confidence, researched, and ready for Hard Rock Sportsbook.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📊</div>
+        <h3>Line Analysis</h3>
+        <p>Deep line movement tracking, sharp money indicators, and injury reports baked into every pick.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🏈</div>
+        <h3>All Major Sports</h3>
+        <p>NFL, NBA, MLB, NHL, college football and basketball — we cover the board.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">⚡</div>
+        <h3>Same-Day Delivery</h3>
+        <p>Picks drop fresh every morning. Never chase a line again — get in before the move.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PICKS PREVIEW -->
+  <div class="picks-preview">
+    <div class="picks-preview-inner">
+      <div class="section-title">Today's <span>Locks</span></div>
+      <p class="section-sub">Join to see the full card with odds, analysis, and units.</p>
+      <div class="picks-grid">
+        <div class="pick-teaser">
+          <div class="pick-teaser-info">
+            <h4>NFL — Moneyline</h4>
+            <p>Sunday 1:00 PM ET · Hard Rock Sportsbook</p>
+          </div>
+          <div class="pick-teaser-lock">🔒</div>
+        </div>
+        <div class="pick-teaser">
+          <div class="pick-teaser-info">
+            <h4>NBA — Spread</h4>
+            <p>Tonight 7:30 PM ET · Hard Rock Sportsbook</p>
+          </div>
+          <div class="pick-teaser-lock">🔒</div>
+        </div>
+        <div class="pick-teaser">
+          <div class="pick-teaser-info">
+            <h4>MLB — Total</h4>
+            <p>Tonight 6:10 PM ET · Hard Rock Sportsbook</p>
+          </div>
+          <div class="pick-teaser-lock">🔒</div>
+        </div>
+      </div>
+      <div class="see-all">
+        <a href="picks.html" class="btn btn-primary">Unlock All Picks</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-logo">
+      <span style="color:var(--red)">3</span><span style="color:var(--gold)">05</span> MONEYLINE
+    </div>
+    <div class="footer-links">
+      <a href="index.html">Home</a>
+      <a href="picks.html">Picks</a>
+      <a href="subscribe.html">Join</a>
+    </div>
+    <p>
+      305 Moneyline is an independent sports analysis service. All picks are for entertainment purposes only.
+      Must be 21+ to bet. Gambling problem? Call 1-800-522-4700.
+    </p>
+    <div class="footer-bottom">© 2026 305 Moneyline. All rights reserved. Miami, FL.</div>
+  </footer>
+
+</body>
+</html>
